@@ -1,0 +1,878 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>บันไดงูคำยืมชวา–มลายู</title>
+<style>
+:root{
+  --bg:#f4e6c8;
+  --surface:#fffaf0;
+  --surface-soft:#fff1d6;
+  --border:#d4a359;
+  --border-dark:#8c5a2b;
+  --primary:#0a6e4c;
+  --primary-dark:#064d35;
+  --accent:#d9266d;
+  --accent-dark:#8f1445;
+  --gold:#f0b429;
+  --text:#2d2013;
+  --muted:#6e583e;
+  --good-bg:#dcfce7;
+  --good-border:#16a34a;
+  --bad-bg:#fee2e2;
+  --bad-border:#dc2626;
+  --radius:18px;
+  --shadow:0 6px 18px rgba(45,32,19,.08);
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;
+  background:radial-gradient(circle at top,#fbf1dc 0%,var(--bg) 100%);
+  color:var(--text);
+  font-family:system-ui,-apple-system,"Noto Sans Thai","Sarabun",sans-serif;
+  line-height:1.5;
+}
+
+main{
+  max-width:1120px;
+  margin:0 auto;
+  padding:12px;
+}
+
+/* Header */
+.hero{
+  background:linear-gradient(135deg,#064d35 0%,#0f7a55 58%,#d99732 100%);
+  color:#fff;
+  border:3px solid #9c682e;
+  border-radius:22px;
+  padding:16px 20px;
+  box-shadow:0 5px 0 #6e441d,var(--shadow);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  flex-wrap:wrap;
+}
+.hero-title{display:flex;align-items:center;gap:12px}
+.hero-icon{font-size:36px;line-height:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
+h1{font-size:clamp(22px,4.5vw,32px);margin:0;letter-spacing:-.2px}
+.sub{font-size:14px;opacity:.95;font-weight:600}
+.hero-actions{display:flex;gap:8px;align-items:center}
+
+.chip-btn{
+  border:2px solid rgba(255,255,255,.35);
+  background:rgba(0,0,0,.22);
+  color:#fff;
+  border-radius:999px;
+  padding:8px 14px;
+  font-size:13px;
+  font-weight:700;
+  cursor:pointer;
+  transition:transform .12s ease,background .15s ease;
+}
+.chip-btn:hover{background:rgba(0,0,0,.35)}
+.chip-btn:active{transform:scale(.96)}
+.chip-btn.muted{opacity:.72}
+
+/* Stats bar */
+.stats{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+  margin:12px 0;
+}
+.stat{
+  background:var(--surface);
+  border:2px solid var(--border);
+  border-radius:16px;
+  padding:10px 12px;
+  text-align:center;
+  box-shadow:var(--shadow);
+}
+.stat-label{font-size:12px;color:var(--muted);font-weight:700}
+.stat strong{display:block;font-size:clamp(18px,3.5vw,23px);color:var(--primary-dark);margin-top:2px}
+
+/* Responsive Workspace */
+.workspace{
+  display:grid;
+  grid-template-columns:1.32fr .88fr;
+  gap:16px;
+  align-items:start;
+}
+@media (max-width:860px){
+  .workspace{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+
+.card{
+  background:var(--surface);
+  border:2px solid var(--border);
+  border-radius:var(--radius);
+  padding:12px;
+  box-shadow:var(--shadow);
+}
+
+.card-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  margin-bottom:10px;
+  font-weight:800;
+  font-size:15px;
+  flex-wrap:wrap;
+}
+.legend{display:flex;gap:10px;font-size:12px;color:var(--muted);font-weight:700}
+
+/* Game Board */
+.board{
+  display:grid;
+  grid-template-columns:repeat(10,minmax(0,1fr));
+  gap:3px;
+  background:#7c5029;
+  padding:5px;
+  border:3px solid #b87e39;
+  border-radius:14px;
+}
+.cell{
+  aspect-ratio:1/1;
+  min-width:0;
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:11px 2px 3px;
+  border:1px solid rgba(90,58,28,.35);
+  border-radius:6px;
+  font-weight:800;
+  font-size:clamp(8.5px,1.35vw,12px);
+  line-height:1.12;
+  word-break:keep-all;
+  overflow-wrap:normal;
+  overflow:hidden;
+  transition:transform .16s ease,box-shadow .16s ease,background-color .2s ease;
+  user-select:none;
+}
+.cell:nth-child(4n+1){background:#f7cbb0}
+.cell:nth-child(4n+2){background:#c4e2f7}
+.cell:nth-child(4n+3){background:#fae7aa}
+.cell:nth-child(4n){background:#cdebc0}
+
+.cell .num{
+  position:absolute;
+  top:2px;
+  right:3px;
+  font-size:clamp(7px,1vw,9px);
+  line-height:1;
+  opacity:.65;
+  font-weight:700;
+}
+.cell .mark{
+  position:absolute;
+  top:1px;
+  left:2px;
+  font-size:clamp(8px,1.2vw,11px);
+  line-height:1;
+}
+.cell .word-txt{
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+  max-width:100%;
+}
+.cell.has-ladder{box-shadow:inset 0 0 0 1.5px rgba(10,110,76,.5)}
+.cell.has-snake{box-shadow:inset 0 0 0 1.5px rgba(217,38,109,.45)}
+.cell.goal{
+  background:linear-gradient(135deg,#ffe26a,#f6b928)!important;
+  border-color:#b7791f;
+}
+.cell.current{
+  outline:2.5px solid #0284c7;
+  outline-offset:-1.5px;
+  background:#bae6fd!important;
+  transform:scale(1.04);
+  z-index:3;
+  box-shadow:0 3px 8px rgba(2,132,199,.38);
+}
+
+@media (max-width:520px){
+  main{padding:8px}
+  .card{padding:10px}
+  .board{gap:2px;padding:4px;border-radius:12px}
+  .cell{
+    border-radius:5px;
+    padding:10px 1px 2px;
+    font-size:clamp(7.8px,2.25vw,10px);
+  }
+  .cell .num{font-size:7px;top:1.5px;right:2px}
+  .cell .mark{font-size:7.5px;top:1px;left:1.5px}
+}
+
+/* Right Column Panels */
+.side-stack{display:grid;gap:14px}
+
+.dice-row{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  background:var(--surface-soft);
+  border:1.5px solid #e4c082;
+  border-radius:14px;
+  padding:10px 14px;
+}
+.dice-box{
+  width:64px;
+  height:64px;
+  flex-shrink:0;
+  background:#fff;
+  border:2px solid var(--border);
+  border-radius:16px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:46px;
+  box-shadow:0 3px 0 #d4a359;
+}
+.status-wrap{flex:1;text-align:left}
+.status-title{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase}
+.status-text{font-size:15px;font-weight:800;color:var(--text);margin-top:2px;min-height:22px}
+
+.btn{
+  border:0;
+  border-radius:999px;
+  background:var(--accent);
+  color:#fff;
+  font-size:17px;
+  font-weight:900;
+  padding:13px 20px;
+  width:100%;
+  box-shadow:0 4px 0 var(--accent-dark);
+  margin-top:12px;
+  cursor:pointer;
+  transition:transform .1s ease,filter .15s ease,opacity .15s ease;
+}
+.btn:hover:not(:disabled){filter:brightness(1.05)}
+.btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 2px 0 var(--accent-dark)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+.btn-secondary{
+  background:var(--primary);
+  box-shadow:0 4px 0 var(--primary-dark);
+}
+.btn-secondary:active:not(:disabled){box-shadow:0 2px 0 var(--primary-dark)}
+
+/* Word & Quiz Card */
+.word-banner{
+  background:var(--surface-soft);
+  border:1.5px solid #e4c082;
+  border-radius:14px;
+  padding:12px;
+  text-align:center;
+}
+.word{font-size:clamp(26px,5vw,34px);color:var(--primary);font-weight:900;line-height:1.2}
+.small{font-size:13px;color:var(--muted);margin-top:4px}
+
+.icon-btn{
+  border:1.5px solid #b5d8c7;
+  border-radius:999px;
+  padding:6px 12px;
+  background:#e6f5ed;
+  color:var(--primary-dark);
+  font-weight:800;
+  font-size:13px;
+  cursor:pointer;
+}
+.icon-btn:disabled{opacity:.45;cursor:not-allowed}
+
+.quiz-box{margin-top:12px}
+.question-text{font-weight:800;font-size:16px;margin:6px 0 10px}
+.options{display:grid;gap:8px}
+.opt{
+  padding:12px 14px;
+  border:2px solid #d8c5a3;
+  border-radius:12px;
+  background:#fff;
+  text-align:left;
+  font-size:15px;
+  font-weight:700;
+  color:var(--text);
+  cursor:pointer;
+  transition:border-color .15s ease,background-color .15s ease,transform .1s ease;
+}
+.opt:hover:not(:disabled){border-color:var(--primary);background:#f4fbf7}
+.opt:active:not(:disabled){transform:scale(.99)}
+.opt:disabled{cursor:default}
+.opt.good{background:var(--good-bg);border-color:var(--good-border);color:#14532d}
+.opt.bad{background:var(--bad-bg);border-color:var(--bad-border);color:#7f1d1d}
+
+.feedback{
+  margin-top:10px;
+  padding:9px 12px;
+  border-radius:10px;
+  font-weight:800;
+  font-size:14px;
+  display:none;
+}
+.feedback.show{display:block}
+.feedback.good{background:var(--good-bg);color:#166534}
+.feedback.bad{background:var(--bad-bg);color:#991b1b}
+
+.win-card{
+  background:linear-gradient(180deg,#fffbeb,#fef3c7);
+  border:2px solid #f59e0b;
+  text-align:center;
+}
+.win-card[hidden]{display:none}
+
+.note{font-size:12px;color:var(--muted);margin-top:14px;text-align:center}
+
+@keyframes tumble{
+  0%{transform:rotate(0deg) scale(1)}
+  50%{transform:rotate(180deg) scale(1.14)}
+  100%{transform:rotate(360deg) scale(1)}
+}
+.rolling{animation:tumble .5s ease}
+
+/* Onboarding Modal */
+.guide-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(20,28,22,.74);
+  backdrop-filter:blur(3px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+  z-index:9999;
+}
+.guide-overlay[hidden]{display:none}
+.guide-box{
+  width:min(100%,460px);
+  background:var(--surface);
+  color:var(--text);
+  border:3px solid var(--border);
+  border-radius:22px;
+  padding:22px;
+  box-shadow:0 18px 45px rgba(0,0,0,.35);
+  text-align:center;
+}
+.guide-box h2{font-size:22px;margin:6px 0 8px}
+.guide-box p{margin:8px 0;font-size:14px}
+.guide-tip{
+  background:var(--surface-soft);
+  border:1.5px solid #e4c082;
+  border-radius:14px;
+  padding:12px 14px;
+  text-align:left;
+  font-size:13.5px;
+  line-height:1.65;
+}
+</style>
+</head>
+<body>
+
+<div class="guide-overlay" id="guide" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+  <div class="guide-box">
+    <div style="font-size:40px">🌴 🐍 🎲</div>
+    <h2 id="guide-title">กติกาและคำแนะนำก่อนเล่น</h2>
+    <p>ทอยลูกเต๋าเพื่อผจญภัยไปถึงช่องที่ <b>100</b> และตอบคำถามความหมายคำยืมภาษาชวา–มลายู</p>
+    <div class="guide-tip">
+      <div>🪜 <b>เหยียบช่องบันได:</b> ปีนขึ้นไปช่องที่สูงกว่า</div>
+      <div>🐍 <b>เหยียบช่องงู:</b> เลื่อนลงมาช่องที่ต่ำกว่า</div>
+      <div>📖 <b>ตอบคำถาม:</b> ตอบความหมายคำศัพท์ก่อนทอยตาถัดไป</div>
+      <hr style="border:0;border-top:1px solid #e4c082;margin:8px 0">
+      <div style="font-size:12.5px;color:#6e583e">หากเปิดผ่านแอปแชท แนะนำกด <b>⋮ &gt; เปิดในเบราว์เซอร์</b> เพื่อรองรับเสียงอ่านภาษาไทยได้อย่างสมบูรณ์</div>
+    </div>
+    <button id="guide-start" class="btn btn-secondary" type="button">เริ่มเล่นเกมเลย</button>
+  </div>
+</div>
+
+<main>
+  <header class="hero">
+    <div class="hero-title">
+      <div class="hero-icon">🌴</div>
+      <div>
+        <h1>บันไดงูคำยืมชวา–มลายู</h1>
+        <div class="sub">เรียนรู้คำศัพท์ภาษาไทยที่ยืมมาจากชวาและมลายู</div>
+      </div>
+    </div>
+    <div class="hero-actions">
+      <button id="music-toggle" class="chip-btn" type="button" aria-pressed="true">🎵 เพลง: เปิด</button>
+      <button id="help-btn" class="chip-btn" type="button">❓ กติกา</button>
+    </div>
+  </header>
+
+  <section class="stats" aria-label="สถิติการเล่น">
+    <div class="stat"><span class="stat-label">ช่องปัจจุบัน</span><strong id="cell-num">เริ่มต้น</strong></div>
+    <div class="stat"><span class="stat-label">คำศัพท์ที่ยืนอยู่</span><strong id="position">-</strong></div>
+    <div class="stat"><span class="stat-label">คะแนนสะสม</span><strong id="score">0</strong></div>
+    <div class="stat"><span class="stat-label">จำนวนครั้งที่ทอย</span><strong id="turns">0</strong></div>
+  </section>
+
+  <div class="workspace">
+    <!-- Left: Board -->
+    <section class="card" aria-label="กระดานเกม">
+      <div class="card-head">
+        <span>🗺️ กระดานผจญภัย (1 – 100)</span>
+        <div class="legend">
+          <span>🪜 บันไดขึ้น</span>
+          <span>🐍 งูลง</span>
+          <span>🟦 ตำแหน่งปัจจุบัน</span>
+        </div>
+      </div>
+      <div class="board" id="board"></div>
+    </section>
+
+    <!-- Right: Controls & Quiz -->
+    <div class="side-stack">
+      <section class="card" aria-label="ควบคุมการทอยลูกเต๋า">
+        <div class="dice-row">
+          <div id="dice" class="dice-box" aria-hidden="true">⚄</div>
+          <div class="status-wrap">
+            <div class="status-title">สถานะการเดิน</div>
+            <div id="status" class="status-text" aria-live="polite">กดปุ่มด้านล่างเพื่อทอยลูกเต๋า</div>
+          </div>
+        </div>
+        <button id="roll" class="btn" type="button">🎲 ทอยลูกเต๋า</button>
+      </section>
+
+      <section class="card" aria-label="คำศัพท์และคำถาม">
+        <div class="card-head">
+          <span>📖 คำศัพท์ประจำช่อง</span>
+          <button id="listen" class="icon-btn" type="button" disabled>🔊 ฟังเสียงอ่าน</button>
+        </div>
+        <div class="word-banner">
+          <div id="word" class="word">รอเริ่มเดิน...</div>
+          <div id="meaning" class="small">เมื่อเดินไปหยุดที่ช่องใด คำศัพท์จะปรากฏที่นี่</div>
+        </div>
+
+        <div class="quiz-box">
+          <div style="font-size:12px;font-weight:800;color:var(--muted)">❓ คำถามทบทวนความหมาย</div>
+          <div id="question" class="question-text">ทอยลูกเต๋าเพื่อปลดล็อกคำถาม</div>
+          <div id="options" class="options"></div>
+          <div id="feedback" class="feedback" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section id="win" class="card win-card" hidden>
+        <div style="font-size:44px">🏆🎉</div>
+        <h2 style="margin:4px 0">ยินดีด้วย! คุณเข้าเส้นชัยแล้ว</h2>
+        <p id="result" style="font-weight:700;margin:6px 0 0"></p>
+      </section>
+
+      <button id="reset" class="btn btn-secondary" type="button" style="margin-top:0">↻ เริ่มเกมใหม่</button>
+    </div>
+  </div>
+
+  <div class="note">มีดนตรีประกอบและเสียงเอฟเฟกต์ในตัว · เสียงอ่านคำศัพท์ใช้ระบบ Text-to-Speech ของเบราว์เซอร์</div>
+</main>
+
+<script>
+const baseWords = [
+  ["กริช","อาวุธมีคมสองคม ปลายแหลมคด"],
+  ["กระดังงา","ไม้ดอกกลิ่นหอมชนิดหนึ่ง"],
+  ["กำยาน","ยางไม้กลิ่นหอมใช้จุดบูชาหรืออบร่ำ"],
+  ["บุหงา","ดอกไม้ หรือเครื่องหอม"],
+  ["บุหลัน","ดวงจันทร์"],
+  ["มังคุด","ผลไม้เปลือกสีม่วงเข้ม เนื้อสีขาวแบ่งเป็นกลีบ"],
+  ["ทุเรียน","ผลไม้เปลือกมีหนามแหลม กลิ่นแรง"],
+  ["มะละกอ","ผลไม้เนื้อนิ่มสีเหลืองหรือส้ม นิยมกินทั้งดิบและสุก"],
+  ["สาคู","เม็ดแป้งทำจากปาล์มชนิดหนึ่ง ใช้ทำขนมหวาน"],
+  ["ปาเต๊ะ","ผ้าพิมพ์ลวดลายพื้นเมือง"],
+  ["โสร่ง","ผ้านุ่งเย็บเป็นถุงสำหรับนุ่ง"],
+  ["กะปิ","เครื่องปรุงรสทำจากเคยหรือกุ้งหมัก"],
+  ["ยาหยี","คำเรียกหญิงอันเป็นที่รัก"],
+  ["อังกะลุง","เครื่องดนตรีทำจากกระบอกไม้ไผ่เขย่าให้เกิดเสียง"],
+  ["โนรา","ศิลปะการแสดงรำพื้นเมืองภาคใต้"],
+  ["ต้มยำ","อาหารคาวรสจัดจ้าน มีสมุนไพรหอม"],
+  ["ลองกอง","ผลไม้เปลือกสีน้ำตาลอ่อน ออกเป็นช่อ"],
+  ["สะตอ","พืชผักฝักยาว เมล็ดมีกลิ่นฉุน"],
+  ["กาหยู","เม็ดมะม่วงหิมพานต์"],
+  ["ปาหนัน","ไม้ดอกจำพวกเตย กลิ่นหอม"],
+  ["ดาหลา","ไม้ดอกขนาดใหญ่ กลีบสีชมพูหรือแดง"],
+  ["มัสยิด","ศาสนสถานของชาวมุสลิม"],
+  ["กะละแม","ขนมกวนเหนียวหนึบทำจากแป้ง กะทิ และน้ำตาล"],
+  ["กะลาสี","ลูกเรือ หรือทหารเรือ"],
+  ["กระจูด","พืชกกชนิดหนึ่งใช้สานเสื่อและตะกร้า"],
+  ["ตลับ","ภาชนะขนาดเล็กมีฝาปิด"],
+  ["สะระแหน่","พืชสมุนไพรใบหอมเย็น"],
+  ["กะละมัง","ภาชนะก้นลึกปากกว้างสำหรับใส่น้ำ"]
+];
+
+const ladders = {4:16, 13:28, 25:43, 39:56, 51:69, 72:88, 83:96};
+const snakes  = {19:7, 34:15, 47:30, 62:41, 78:55, 91:73, 98:80};
+const diceFaces = ["⚀","⚁","⚂","⚃","⚄","⚅"];
+
+let boardWords = [];
+let pos = 0, score = 0, turns = 0;
+let busy = false, awaitingAnswer = false, finished = false;
+let activeWord = null;
+const tiles = {};
+const $ = id => document.getElementById(id);
+
+/* ---------- Sound & Background Music Engine ---------- */
+const sound = {
+  ctx: null,
+  enabled: true,
+  timer: null,
+  step: 0,
+  melody: [293.66,329.63,440.00,493.88,587.33,493.88,440.00,329.63,
+           392.00,440.00,587.33,659.25,587.33,440.00,392.00,329.63],
+  bass:   [146.83,0,146.83,0,196.00,0,146.83,0,
+           196.00,0,220.00,0,146.83,0,110.00,0],
+
+  initPrefs(){
+    try{
+      const saved = localStorage.getItem("jawam_music");
+      if(saved === "off") this.enabled = false;
+    }catch(_){}
+    this.syncUI();
+  },
+
+  ensure(){
+    try{
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if(!Ctx) return null;
+      if(!this.ctx) this.ctx = new Ctx();
+      if(this.ctx.state === "suspended") this.ctx.resume().catch(()=>{});
+      return this.ctx;
+    }catch(_){
+      return null;
+    }
+  },
+
+  tone(freq, dur, type="triangle", vol=0.07, delay=0, slideTo=null){
+    if(!this.enabled || !freq) return;
+    const ctx = this.ensure();
+    if(!ctx || ctx.state !== "running") return;
+    const now = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if(slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(vol, now + 0.018);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + dur + 0.02);
+  },
+
+  tick(){
+    if(!this.enabled || document.hidden) return;
+    const i = this.step % this.melody.length;
+    this.tone(this.melody[i], 0.25, "triangle", 0.038, 0);
+    if(this.bass[i]) this.tone(this.bass[i], 0.34, "sine", 0.048, 0);
+    this.step++;
+  },
+
+  start(){
+    if(!this.enabled) return;
+    this.ensure();
+    if(this.timer) return;
+    this.tick();
+    this.timer = setInterval(() => this.tick(), 380);
+  },
+
+  stop(){
+    if(this.timer){
+      clearInterval(this.timer);
+      this.timer = null;
+    }
+  },
+
+  syncUI(){
+    const btn = $("music-toggle");
+    btn.textContent = this.enabled ? "🎵 เพลง: เปิด" : "🔇 เพลง: ปิด";
+    btn.classList.toggle("muted", !this.enabled);
+    btn.setAttribute("aria-pressed", String(this.enabled));
+  },
+
+  toggle(){
+    this.enabled = !this.enabled;
+    try{ localStorage.setItem("jawam_music", this.enabled ? "on" : "off"); }catch(_){}
+    this.syncUI();
+    if(this.enabled) this.start();
+    else this.stop();
+  },
+
+  sfxRoll(){ [260,330,295,410].forEach((f,i)=>this.tone(f,0.07,"square",0.03,i*0.08)); },
+  sfxStep(){ this.tone(420, 0.06, "sine", 0.045, 0); },
+  sfxLadder(){ [330,392,494,587,784].forEach((f,i)=>this.tone(f,0.13,"triangle",0.08,i*0.085)); },
+  sfxSnake(){ this.tone(440, 0.42, "sawtooth", 0.065, 0, 145); },
+  sfxGood(){ this.tone(523.25,0.11,"triangle",0.085,0); this.tone(659.25,0.18,"triangle",0.085,0.09); },
+  sfxBad(){ this.tone(235,0.15,"sawtooth",0.055,0); this.tone(180,0.22,"sawtooth",0.055,0.13); },
+  sfxWin(){ [523.25,659.25,783.99,1046.5].forEach((f,i)=>this.tone(f,0.22,"triangle",0.095,i*0.13)); }
+};
+
+document.addEventListener("visibilitychange", () => {
+  if(document.hidden) sound.stop();
+  else if(sound.enabled && $("guide").hidden) sound.start();
+});
+
+/* ---------- Game Logic ---------- */
+function shuffleWords(){
+  boardWords = [...baseWords].sort(() => Math.random() - 0.5);
+}
+
+function dataAt(n){
+  return boardWords[(n - 1) % boardWords.length];
+}
+
+function renderBoard(){
+  const board = $("board");
+  board.replaceChildren();
+  for(let row = 9; row >= 0; row--){
+    for(let col = 0; col < 10; col++){
+      const n = row * 10 + (row % 2 === 0 ? col + 1 : 10 - col);
+      const cell = document.createElement("div");
+      cell.className = "cell" + (n === 100 ? " goal" : "");
+      if(ladders[n]) cell.classList.add("has-ladder");
+      if(snakes[n]) cell.classList.add("has-snake");
+
+      const num = document.createElement("span");
+      num.className = "num";
+      num.textContent = n;
+      cell.append(num);
+
+      if(ladders[n] || snakes[n]){
+        const mark = document.createElement("span");
+        mark.className = "mark";
+        mark.textContent = ladders[n] ? "🪜" : "🐍";
+        cell.append(mark);
+      }
+
+      const label = document.createElement("span");
+      label.className = "word-txt";
+      label.textContent = dataAt(n)[0];
+      cell.append(label);
+
+      tiles[n] = cell;
+      board.append(cell);
+    }
+  }
+}
+
+function updateStats(){
+  for(let n = 1; n <= 100; n++){
+    tiles[n].classList.toggle("current", n === pos);
+  }
+  $("cell-num").textContent = pos ? `ช่อง ${pos}` : "เริ่มต้น";
+  $("position").textContent = pos ? dataAt(pos)[0] : "-";
+  $("score").textContent = score;
+  $("turns").textContent = turns;
+}
+
+function speak(word){
+  if(!word) return;
+  if(!("speechSynthesis" in window)){
+    $("meaning").textContent = "เบราว์เซอร์นี้ไม่รองรับเสียงอ่านออกเสียง";
+    return;
+  }
+  try{
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(word);
+    u.lang = "th-TH";
+    u.rate = 0.85;
+    const thVoice = window.speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith("th"));
+    if(thVoice) u.voice = thVoice;
+    window.speechSynthesis.speak(u);
+  }catch(_){}
+}
+
+function presentQuestion(){
+  activeWord = dataAt(pos);
+  awaitingAnswer = true;
+  $("listen").disabled = false;
+  $("word").textContent = activeWord[0];
+  $("meaning").textContent = "เลือกความหมายที่ถูกต้องด้านล่าง";
+  $("question").textContent = `คำว่า “${activeWord[0]}” หมายถึงข้อใด?`;
+
+  const fb = $("feedback");
+  fb.className = "feedback";
+  fb.textContent = "";
+
+  const opts = [activeWord[1]];
+  const pool = baseWords.map(w => w[1]).filter(m => m !== activeWord[1]);
+  while(opts.length < 3){
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    if(!opts.includes(pick)) opts.push(pick);
+  }
+  opts.sort(() => Math.random() - 0.5);
+
+  const box = $("options");
+  box.replaceChildren();
+  opts.forEach(choice => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "opt";
+    btn.textContent = choice;
+    btn.onclick = () => handleAnswer(choice, btn);
+    box.append(btn);
+  });
+
+  speak(activeWord[0]);
+}
+
+function handleAnswer(choice, clickedBtn){
+  if(!awaitingAnswer) return;
+  awaitingAnswer = false;
+
+  [...$("options").children].forEach(btn => {
+    btn.disabled = true;
+    if(btn.textContent === activeWord[1]) btn.classList.add("good");
+  });
+
+  const fb = $("feedback");
+  $("meaning").textContent = `ความหมาย: ${activeWord[1]}`;
+
+  if(choice === activeWord[1]){
+    score++;
+    sound.sfxGood();
+    fb.textContent = "🎉 ถูกต้อง! รับเพิ่ม 1 คะแนน";
+    fb.className = "feedback show good";
+  }else{
+    clickedBtn.classList.add("bad");
+    sound.sfxBad();
+    fb.textContent = `ยังไม่ถูก — คำตอบคือ “${activeWord[1]}”`;
+    fb.className = "feedback show bad";
+  }
+
+  updateStats();
+
+  if(pos === 100){
+    finishGame();
+  }else{
+    busy = false;
+    $("roll").disabled = false;
+    $("status").textContent = "ตอบคำถามเรียบร้อย กดทอยลูกเต๋าตาถัดไป";
+  }
+}
+
+function finishGame(){
+  finished = true;
+  busy = false;
+  $("roll").disabled = true;
+  sound.sfxWin();
+  $("win").hidden = false;
+  $("result").textContent = `ทำได้ ${score} คะแนน จากการทอยทั้งหมด ${turns} ครั้ง`;
+  $("status").textContent = "เข้าเส้นชัยช่อง 100 เรียบร้อย!";
+}
+
+function walkSteps(target, done){
+  if(pos >= target){
+    done();
+    return;
+  }
+  pos++;
+  sound.sfxStep();
+  updateStats();
+  setTimeout(() => walkSteps(target, done), 170);
+}
+
+function rollDice(){
+  if(busy || finished || awaitingAnswer) return;
+  sound.start();
+  sound.sfxRoll();
+  busy = true;
+  $("roll").disabled = true;
+  turns++;
+  updateStats();
+
+  const rollVal = 1 + Math.floor(Math.random() * 6);
+  const diceEl = $("dice");
+  diceEl.classList.remove("rolling");
+  void diceEl.offsetWidth;
+  diceEl.classList.add("rolling");
+  $("status").textContent = "กำลังทอยลูกเต๋า...";
+
+  setTimeout(() => {
+    diceEl.textContent = diceFaces[rollVal - 1];
+    const target = pos + rollVal;
+
+    if(target > 100){
+      $("status").textContent = `ได้ ${rollVal} แต้ม แต่เกินช่อง 100 จึงอยู่ช่องเดิม`;
+      busy = false;
+      $("roll").disabled = false;
+      return;
+    }
+
+    $("status").textContent = `ได้ ${rollVal} แต้ม กำลังเดิน...`;
+    walkSteps(target, () => {
+      const landedWord = dataAt(pos)[0];
+      if(ladders[pos]){
+        const dest = ladders[pos];
+        sound.sfxLadder();
+        $("status").textContent = `เหยียบ “${landedWord}” 🪜 ปีนบันไดไปช่อง ${dest}!`;
+        setTimeout(() => {
+          pos = dest;
+          updateStats();
+          presentQuestion();
+        }, 650);
+      }else if(snakes[pos]){
+        const dest = snakes[pos];
+        sound.sfxSnake();
+        $("status").textContent = `เหยียบ “${landedWord}” 🐍 เจองูเลื่อนลงช่อง ${dest}!`;
+        setTimeout(() => {
+          pos = dest;
+          updateStats();
+          presentQuestion();
+        }, 650);
+      }else{
+        $("status").textContent = `หยุดที่ช่อง ${pos} (“${landedWord}”) — ตอบคำถามด้านล่าง`;
+        presentQuestion();
+      }
+    });
+  }, 500);
+}
+
+function resetGame(){
+  if("speechSynthesis" in window){
+    try{ window.speechSynthesis.cancel(); }catch(_){}
+  }
+  pos = 0; score = 0; turns = 0;
+  busy = false; awaitingAnswer = false; finished = false;
+  activeWord = null;
+
+  shuffleWords();
+  renderBoard();
+  updateStats();
+
+  $("dice").textContent = "⚄";
+  $("status").textContent = "กดปุ่มด้านล่างเพื่อทอยลูกเต๋า";
+  $("word").textContent = "รอเริ่มเดิน...";
+  $("meaning").textContent = "เมื่อเดินไปหยุดที่ช่องใด คำศัพท์จะปรากฏที่นี่";
+  $("question").textContent = "ทอยลูกเต๋าเพื่อปลดล็อกคำถาม";
+  $("options").replaceChildren();
+  $("feedback").className = "feedback";
+  $("listen").disabled = true;
+  $("win").hidden = true;
+  $("roll").disabled = false;
+}
+
+/* ---------- Events ---------- */
+$("roll").onclick = rollDice;
+$("reset").onclick = resetGame;
+$("music-toggle").onclick = () => sound.toggle();
+$("help-btn").onclick = () => { $("guide").hidden = false; };
+$("guide-start").onclick = () => {
+  $("guide").hidden = true;
+  sound.start();
+};
+$("listen").onclick = () => { if(activeWord) speak(activeWord[0]); };
+
+if("speechSynthesis" in window){
+  window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+}
+
+sound.initPrefs();
+resetGame();
+</script>
+</body>
+</html>
